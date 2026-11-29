@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>森林数据集审查</title>
+<style>
+:root{color-scheme:light;--bg:#eef2f5;--paper:#fff;--ink:#183242;--muted:#627684;--line:#d8e2e8;--accent:#087c7d;--good:#176c4b;--warn:#916400;--bad:#a73232}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Noto Sans CJK SC",sans-serif}main{max-width:1540px;margin:auto;padding:30px 30px 60px}h1{font-size:28px;line-height:1.3;margin:0 0 10px}h2{font-size:20px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}p{margin:8px 0}.muted,.note{color:var(--muted);font-size:13px}.lead{max-width:1050px}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:22px;margin-top:20px}.notice{padding:12px 16px;border-left:4px solid #d8a639;background:#fff6df;font-size:14px;border-radius:0 6px 6px 0}.pill{display:inline-block;padding:3px 10px;border-radius:5px;font-size:13px;background:#e6f3ee;color:var(--good)}.pill.bad{color:var(--bad);background:#fceaea}.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}.metric{background:#fff;border:1px solid var(--line);padding:16px 18px;border-radius:8px}.metric b{display:block;font-size:25px;line-height:1.35;color:var(--accent)}.metric span{font-size:13px;color:var(--muted)}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;background:#f4f7f9;white-space:nowrap}.filters{display:grid;grid-template-columns:140px minmax(200px,1fr) minmax(170px,.7fr);gap:12px;margin-bottom:14px}label.field{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600}select,button{font:inherit;color:var(--ink);border:1px solid #bfced8;border-radius:6px;padding:8px 11px;background:#fff}select{width:100%;max-width:100%}button{cursor:pointer;white-space:nowrap}button:hover{border-color:var(--accent);background:#f1f8f8}button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}button:disabled{cursor:default;opacity:.4}button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #70baba;outline-offset:3px}.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0}.toolbar label{font-size:13px;display:flex;align-items:center;gap:5px}.toolbar select{width:auto;padding:6px 9px}.toolbar input{accent-color:var(--accent)}.frame-buttons{display:flex;gap:7px}.viewer{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px}.canvas-wrap{min-width:0}canvas{width:100%;height:500px;display:block;background:#11232e;border-radius:7px;touch-action:none}.viewer-status{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:8px 1px}.key{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.camera-info{font-size:13px}.camera-info dl{display:grid;grid-template-columns:90px minmax(0,1fr);gap:8px 7px;margin:0}.camera-info dt{color:var(--muted)}.camera-info dd{margin:0;overflow-wrap:anywhere}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.matrix{white-space:pre;font-size:12px;padding:9px;background:#f0f5f7;border-radius:5px;overflow:auto}.gallery{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.image-card{min-width:0;margin:0}.image-card button{display:block;padding:0;border:0;background:#162a36;width:100%;border-radius:6px;overflow:hidden;cursor:zoom-in;aspect-ratio:1}.image-card img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:auto}.image-card figcaption{font-size:13px;font-weight:600;margin:8px 0 3px}.image-card .image-stats{font-size:12px;color:var(--muted);line-height:1.7;overflow-wrap:anywhere}.scale-row{display:flex;gap:24px;flex-wrap:wrap;margin:16px 0}.scale{width:260px;max-width:100%}.scale-title{font-size:12px;color:var(--muted);margin-bottom:4px}.scale-bar{height:11px;border-radius:3px;border:1px solid #d2dce1;background:linear-gradient(90deg,#30123b,#4667de,#28bceb,#25eb9a,#a5fc3c,#f9c62a,#ee5a13,#7a0403)}.scale-bar.diff{background:linear-gradient(90deg,#243fa4,#44bcdf,#edf3f6,#ed9b54,#ac2525)}.scale-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:3px}.path-row{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:10px;align-items:center;margin:9px 0;font-size:12px}.path-text{overflow-wrap:anywhere;padding:7px 10px;background:#f3f6f8;border-radius:5px}.path-row button{font-size:12px;padding:6px 10px}details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}summary{cursor:pointer;font-size:14px;font-weight:600}.issue-text{max-height:300px;overflow:auto;white-space:pre-wrap;font-size:12px;background:#f4f7f9;padding:12px}.footer{font-size:12px;color:var(--muted);margin-top:24px}.modal{position:fixed;inset:0;background:rgba(9,21,30,.9);z-index:20;padding:22px;display:flex;flex-direction:column;align-items:center;gap:12px}.modal[hidden]{display:none}.modal .modal-bar{width:min(1200px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;color:#fff}.modal img{max-width:100%;min-height:0;flex:1;object-fit:contain}.empty{padding:50px;text-align:center;color:var(--muted)}.error{background:#fff0f0;color:var(--bad);border:1px solid #e5baba;padding:16px;border-radius:7px}.coverage-grid{font-size:12px;line-height:1.8}.section-nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.section-nav a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:5px;padding:7px 12px;background:#fff;color:var(--accent)}html{scroll-behavior:smooth}section{scroll-margin-top:16px}
+@media(max-width:1100px){.viewer{grid-template-columns:minmax(0,1fr) 250px}.gallery{grid-template-columns:repeat(3,minmax(0,1fr))}.gallery figure:last-child{grid-column:auto}main{padding:24px 20px 40px}.panel{padding:18px}}
+@media(max-width:760px){main{padding:20px 12px 36px}h1{font-size:24px}.summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.metric{padding:12px}.metric b{font-size:21px}.filters{grid-template-columns:1fr}.viewer{grid-template-columns:1fr}.camera-info dl{grid-template-columns:100px 1fr}.gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.gallery figure:last-child{grid-column:1/-1;max-width:50%}canvas{height:390px}.path-row{grid-template-columns:45px minmax(0,1fr) auto}.toolbar{gap:9px}.panel{padding:16px}.modal{padding:12px}.modal .modal-bar{font-size:13px}}
+</style>
+</head>
+<body><main>
+<header><div class="row between"><h1>森林数据集审查</h1><span class="pill" id="overall-status">正在读取报告</span></div>
+<p class="lead">查看训练集与测试集的生成结果，浏览相机轨迹、RGB 和深度抽样。</p>
+<p class="muted" id="report-time"></p></header>
+<nav class="section-nav" aria-label="报告导航"><a href="#completeness">生成完整性</a><a href="#review">轨迹与图像</a><a href="#scope">检查范围</a></nav>
+<div class="summary" id="summary"></div>
+<section class="panel" id="completeness"><h2>生成完整性</h2><div class="table-wrap"><table><thead><tr><th>集合</th><th>序列</th><th>PNG 名称</th><th>EXR 名称</th><th>相机 JSON</th><th>FBX</th><th>缺失 / 额外项</th></tr></thead><tbody id="integrity-rows"></tbody></table></div><p class="note">完整性检查只核对目录中的名称和文件是否存在。没有解码全部图像，也没有逐文件检查内容或大小。</p><details><summary id="issue-summary">查看检查记录</summary><pre class="issue-text" id="issue-detail"></pre></details></section>
+<section class="panel" id="review"><div class="row between"><h2>轨迹与图像</h2><span class="muted" id="selection-count"></span></div>
+<div class="notice">每张地图抽取五类轨迹各一条序列，共 140 条。图像、深度和点云仅展示第 0、12、24 帧；蓝色相机轨迹展示全部 25 帧。</div>
+<div class="filters" style="margin-top:16px"><label class="field">数据集合<select id="filter-split" aria-label="数据集合"></select></label><label class="field">地图<select id="filter-map" aria-label="地图"></select></label><label class="field">轨迹<select id="filter-trajectory" aria-label="轨迹"></select></label></div>
+<div class="row"><button id="previous" type="button">上一条</button><button id="next" type="button">下一条</button><span id="sequence-title" class="mono muted"></span></div>
+<div class="toolbar"><span class="muted">抽查帧</span><div class="frame-buttons" id="frame-buttons"></div><span class="muted">仅 0 / 12 / 24 三帧</span></div>
+<div class="viewer"><div class="canvas-wrap"><div class="toolbar"><div class="row"><button type="button" id="view-oblique">斜视</button><button type="button" id="view-top">俯视</button><button type="button" id="view-side">侧视</button></div><label>点云帧<select id="cloud-frames"><option value="all">三帧叠加</option><option value="current">当前帧</option></select></label><label>点云颜色<select id="cloud-color"><option value="rgb">原图 RGB</option><option value="frame">按帧着色</option></select></label><label><input id="show-points" type="checkbox" checked>点云</label><label><input id="show-cameras" type="checkbox" checked>相机</label></div>
+<canvas id="cloud" aria-label="可拖动旋转和滚轮缩放的相机轨迹与点云"></canvas><div class="viewer-status"><span id="cloud-status"></span><span>拖动旋转 · 滚轮缩放 · 坐标单位：米</span></div><div class="row muted"><span><i class="key" style="background:#80bdff"></i>25 帧相机轨迹</span><span><i class="key" style="background:#ffd166"></i>当前相机</span><span><i class="key" style="background:#f58c83"></i>当前相机朝向</span><span><i class="key" style="background:#fff"></i>目标原点</span></div></div>
+<aside class="camera-info"><h3>当前相机</h3><dl id="camera-info"></dl><h3 style="margin-top:18px">内参矩阵 K</h3><pre class="matrix" id="intrinsics"></pre><p class="note">位姿采用 OpenCV c2w，相机轴为右、下、前。平移与三维显示使用米；原始 EXR 深度按厘米读取，显示时换算为米。</p><details><summary>全部 25 帧相机信息</summary><div class="table-wrap" style="max-height:270px"><table><thead><tr><th>帧</th><th>相对目标位置 / m</th></tr></thead><tbody id="camera-table"></tbody></table></div></details></aside></div>
+<h3 style="margin-top:22px" id="image-title">第 0 帧 · 点击图像放大</h3>
+<div class="toolbar"><label>深度显示<select id="depth-mode"><option value="log" selected>Log · 归一化</option><option value="linear">线性 · 归一化</option><option value="fixed">固定米范围</option></select></label><label>GT / OCC 归一化范围<select id="depth-scope"><option value="shared" selected>共享 P1–P99 · 可比较</option><option value="independent">各自 P1–P99 · 看细节</option></select></label><span id="depth-status" class="muted" role="status" aria-live="polite"></span></div>
+<div class="gallery" id="gallery"></div>
+<div class="scale-row"><div class="scale"><div class="scale-title" id="gt-depth-scale-title">GT 深度 · 米</div><div class="scale-bar" id="gt-depth-scale"></div><div class="scale-labels" id="gt-depth-scale-labels"></div></div><div class="scale"><div class="scale-title" id="occ-depth-scale-title">OCC 深度 · 米</div><div class="scale-bar" id="occ-depth-scale"></div><div class="scale-labels" id="occ-depth-scale-labels"></div></div><div class="scale"><div class="scale-title" id="diff-scale-title">GT − OCC 深度差 · 米，负值截为 0</div><div class="scale-bar" id="diff-scale"></div><div class="scale-labels" id="diff-scale-labels"></div></div></div>
+<p class="note" id="image-note"></p><details open><summary>序列路径</summary><div id="sequence-paths"></div><span class="note" id="copy-status" role="status"></span></details>
+</section>
+<section class="panel" id="scope"><h2>检查范围与数据约定</h2><div id="scope-text"></div><details><summary>地图与轨迹覆盖</summary><div id="coverage" class="coverage-grid"></div></details><details><summary>本报告元数据</summary><pre id="metadata" class="issue-text"></pre></details></section>
+<p class="footer">离线报告：图片、三维抽样数据和页面脚本均内嵌。页面操作不会修改数据集。</p>
+<div id="fatal-error" class="error" hidden></div>
+</main>
+<div class="modal" id="image-modal" role="dialog" aria-modal="true" aria-label="放大图像" hidden><div class="modal-bar"><span id="modal-title"></span><button type="button" id="modal-close">关闭 · Esc</button></div><img id="modal-image" alt="放大的样本图像"></div>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const format=(value,digits=2)=>Number.isFinite(Number(value))&&value!==null?Number(value).toLocaleString('zh-CN',{maximumFractionDigits:digits}):'—';
+const names={fix_line:'直线',plane_grid:'平面网格',rot_arc:'圆弧',rot_spiral:'螺旋',rand_shell:'随机球壳'};
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let report,samples,selected=0,currentFrame=0,filtered=[],yaw=.65,pitch=.8,zoom=1;
+let drag=null,hitCameras=[],drawPending=false,lastModalTrigger=null;
+const cloudCache=new Map();
+const depthCache=new Map();
+let depthRenderEpoch=0;
+const canvas=$('cloud'),context=canvas.getContext('2d');
+
+function options(select,items,value){
+ select.replaceChildren();
+ for(const [id,label] of items){const option=document.createElement('option');option.value=id;option.textContent=label;select.append(option)}
+ if(items.some(x=>x[0]===value))select.value=value;
+}
+function frameIds(sample){return Object.keys(sample.frames).map(Number).sort((a,b)=>a-b)}
+function renderSummary(){
+ const summary=report.summary,audit=report.audit,totals=summary.totals;
+ const turboGradient='linear-gradient(90deg,'+report.meta.turbo_rgb.map((rgb,i)=>`rgb(${rgb.join(',')}) ${i*100/255}%`).join(',')+')';
+ for(const id of ['gt-depth-scale','occ-depth-scale','diff-scale'])$(id).style.background=turboGradient;
+ $('summary').innerHTML=[['全部序列',format(totals.sequences,0),'完整性检查覆盖范围'],['图像名称',format(totals.rgb+totals.depth,0),'PNG + EXR，名称存在性'],['浏览样本',format(samples.length,0)+' 条',format(report.meta.scene_count,0)+' 张地图 × 五类轨迹'],['深度抽查',format(audit.depth_sample_files,0)+' EXR','每条样本三帧 × GT / OCC']].map(([label,value,note])=>`<div class="metric"><span>${label}</span><b>${value}</b><span>${note}</span></div>`).join('');
+ $('overall-status').textContent=audit.presence_passed?'完整性名称检查通过':'完整性检查需复核';
+ $('overall-status').classList.toggle('bad',!audit.presence_passed);
+ $('report-time').textContent='报告生成时间：'+report.meta.generated_utc+' · 数据：'+report.meta.dataset_root;
+ $('integrity-rows').innerHTML=['train','test'].map(split=>{const s=summary[split];return `<tr><td><b>${split}</b></td><td>${format(s.sequences,0)}</td><td>${format(s.rgb,0)}</td><td>${format(s.depth,0)}</td><td>${format(s.camera_json,0)}</td><td>${format(s.fbx,0)}</td><td>${audit.presence_passed?'0 / 0':'见检查报告'}</td></tr>`}).join('');
+ $('issue-summary').textContent='查看检查记录与报告路径';
+ $('issue-detail').textContent=JSON.stringify({presence_passed:audit.presence_passed,presence_report_path:audit.presence_report_path,depth_report_path:audit.depth_report_path,depth_sample_files:audit.depth_sample_files,hard_error_files:audit.hard_error_files,spike_candidate_files:audit.spike_candidate_files},null,2);
+ const scopeLines=[
+  `完整性统计覆盖全部 ${format(totals.sequences,0)} 条序列，每条序列核对 GT / OCC 各 25 张 PNG、25 张 EXR、各一份相机 JSON，以及一份 FBX 的名称是否存在。`,
+  `可视化覆盖 ${format(report.meta.scene_count,0)} 张地图的五类轨迹，共 ${format(samples.length,0)} 条序列。每条只嵌入第 ${report.meta.frames.join('、')} 帧的图像、深度与 GT 点云；全部 25 帧相机位姿仍保留。蓝色轨迹不表示其余 22 帧图像已经在本页抽查。`,
+  `深度数值抽查共 ${format(audit.depth_sample_files,0)} 个 EXR；硬错误 ${format(audit.hard_error_files,0)}，孤立尖峰候选 ${format(audit.spike_candidate_files,0)}。抽查深度范围 ${format(audit.min_m,6)}–${format(audit.max_m,6)} 米。范围只描述抽查结果。`,
+  `本页用于可视化浏览，没有重新执行完整的相机几何审计。图像为 ${report.meta.preview_size} × ${report.meta.preview_size} 预览；原始图像为 512 × 512。点云按 ${report.meta.point_stride} 像素间隔抽取。`,
+  'GT 与 OCC 使用同一相机。深度为相机 Z 方向的线性深度，不是到相机的射线距离。原始 EXR 使用厘米，页面深度色标和统计使用米。差值显示 max(GT − OCC, 0)，遮挡物更近时为正。',
+  '深度默认先对米值做 log1p，再按当前抽查帧的正有限值 P1–P99 映射颜色。共享范围让 GT / OCC 相同颜色对应相同米数；各自范围用于观察细节，相同颜色不再表示相同米数。固定范围保留原 0–180 m 深度、0–30 m 差值显示。归一化和 Log 只改变显示，不改变原始数据或统计。',
+  '点云和相机均以当前目标位置为原点，Z 轴向上。切换地图或轨迹时会切换目标局部坐标。位置相同的点不代表不同目标在同一世界位置。'
+ ];
+ $('scope-text').replaceChildren(...scopeLines.map(text=>{const p=document.createElement('p');p.textContent=text;return p}));
+ const groups=new Map();for(const sample of samples){const key=sample.split+' / '+sample.map;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(names[sample.trajectory]||sample.trajectory)}
+ $('coverage').replaceChildren(...[...groups].map(([name,kinds])=>{const p=document.createElement('p');p.textContent=name+'：'+kinds.join('、');return p}));
+ $('metadata').textContent=JSON.stringify(report.meta,null,2);
+}
+function refreshFilters(){
+ const split=$('filter-split').value,oldMap=$('filter-map').value;
+ const maps=[...new Set(samples.filter(s=>split==='all'||s.split===split).map(s=>s.map))].sort();
+ options($('filter-map'),[['all','全部地图'],...maps.map(m=>[m,m])],oldMap);
+ const map=$('filter-map').value,trajectory=$('filter-trajectory').value;
+ filtered=samples.flatMap((s,i)=>(split==='all'||s.split===split)&&(map==='all'||s.map===map)&&(trajectory==='all'||s.trajectory===trajectory)?[i]:[]);
+ if(!filtered.includes(selected))selected=filtered[0]??-1;
+ $('previous').disabled=filtered.length<2;$('next').disabled=filtered.length<2;
+ $('selection-count').textContent=`筛选结果 ${filtered.length} / ${samples.length} 条序列`;
+ if(selected<0){$('sequence-title').textContent='当前筛选没有样本';return}
+ choose(selected,true);
+}
+function choose(index,resetView){
+ selected=index;const sample=samples[selected];
+ if(!sample.frames[String(currentFrame)])currentFrame=frameIds(sample)[0];
+ if(resetView){yaw=.65;pitch=.8;zoom=1}
+ $('sequence-title').textContent=sample.map+' / '+sample.trajectory+' / '+sample.target+' · 高度参数 '+sample.height_m+' m · 方位 '+sample.yaw_deg+'°';
+ $('frame-buttons').replaceChildren(...frameIds(sample).map(frame=>{const b=document.createElement('button');b.type='button';b.textContent='第 '+frame+' 帧';b.dataset.frame=frame;b.onclick=()=>setFrame(frame);return b}));
+ const cameras=sample.cameras;
+ $('camera-table').innerHTML=cameras.map(c=>`<tr><td>${c.frame}${sample.frames[String(c.frame)]?' · 有预览':''}</td><td class="mono">${c.position.map(x=>format(x,3)).join(', ')}</td></tr>`).join('');
+ const k=sample.intrinsics;
+ $('intrinsics').textContent=[[k.fx,0,k.cx],[0,k.fy,k.cy],[0,0,1]].map(row=>row.map(x=>format(x,4).padStart(10)).join(' ')).join('\n');
+ renderPaths(sample);renderFrame();
+}
+function setFrame(frame){if(samples[selected].frames[String(frame)]){currentFrame=frame;renderFrame()}}
+function renderPaths(sample){
+ const paths=[['GT',sample.base_gt],['OCC',sample.base_occ],['FBX',sample.fbx_path]];
+ $('sequence-paths').replaceChildren(...paths.map(([label,value])=>{
+  const row=document.createElement('div');row.className='path-row';
+  const title=document.createElement('span');title.textContent=label;
+  const text=document.createElement('span');text.className='path-text mono';text.textContent=value;
+  const button=document.createElement('button');button.type='button';button.textContent='复制';button.onclick=()=>copyText(value);
+  row.append(title,text,button);return row;
+ }));
+ $('copy-status').textContent='';
+}
+async function copyText(text){
+ try{if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(text);else{const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const copied=document.execCommand('copy');area.remove();if(!copied)throw Error('copy unavailable')}$('copy-status').textContent='已复制路径。'}
+ catch(error){$('copy-status').textContent='浏览器未允许复制，请选中路径手动复制。'}
+}
+function statLines(stats){if(!stats)return '本帧没有数值记录';return `最小 ${format(stats.min_m,3)} m · P01 ${format(stats.p01_m,3)} m<br>中位 ${format(stats.median_m,3)} m<br>P99 ${format(stats.p99_m,3)} m · 最大 ${format(stats.max_m,3)} m`}
+function scaleLabels(id,range,mode){$(id).replaceChildren(...depthTickValues(range,mode).map(v=>{const span=document.createElement('span');span.textContent=format(v,3)+' m';return span}))}
+function renderFrame(){
+ const sample=samples[selected],frame=sample.frames[String(currentFrame)],camera=sample.cameras.find(c=>c.frame===currentFrame),stats=frame.stats;
+ document.querySelectorAll('#frame-buttons button').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.frame)===currentFrame)));
+ $('image-title').textContent='第 '+currentFrame+' 帧 · '+report.meta.preview_size+' × '+report.meta.preview_size+' 预览 · 点击图像放大';
+ $('camera-info').innerHTML=[['抽查帧',`${currentFrame} / 24`],['完整轨迹',`${sample.cameras.length} 个相机位姿`],['相对目标 / m',camera?camera.position.map(x=>format(x,3)).join(', '):'—'],['朝向',camera?camera.forward.map(x=>format(x,4)).join(', '):'—'],['图像尺寸',`${sample.intrinsics.width} × ${sample.intrinsics.height}`],['目标世界位置 / m',sample.target_world.map(x=>format(x,3)).join(', ')]].map(([label,value])=>`<dt>${label}</dt><dd class="mono">${escapeHTML(value)}</dd>`).join('');
+ const cards=[['gt_rgb','GT · RGB','无环境遮挡物'],['occ_rgb','OCC · RGB','包含环境遮挡物'],['gt_depth','GT · 深度',statLines(stats.GT)],['occ_depth','OCC · 深度',statLines(stats.occ)],['diff','GT − OCC · 深度差',`原始最大正差 ${format(stats.diff.max_positive_m,3)} m<br>负值截为 0；显示范围见下方色标`]];
+ $('gallery').replaceChildren(...cards.map(([key,title,description])=>{
+  const figure=document.createElement('figure');figure.className='image-card';
+  const button=document.createElement('button');button.type='button';button.setAttribute('aria-label','放大第 '+currentFrame+' 帧 '+title);
+  const image=document.createElement('img');image.id={gt_rgb:'preview-gt-rgb',occ_rgb:'preview-occ-rgb',gt_depth:'preview-gt-depth',occ_depth:'preview-occ-depth',diff:'preview-depth-diff'}[key];if(key==='gt_rgb'||key==='occ_rgb')image.src=frame[key];else button.disabled=true;image.alt='第 '+currentFrame+' 帧 '+title;image.width=report.meta.preview_size;image.height=report.meta.preview_size;button.append(image);button.onclick=()=>openImage(image.src,image.alt,button);
+  const caption=document.createElement('figcaption');caption.textContent=title;
+  const detail=document.createElement('div');detail.className='image-stats';detail.innerHTML=description;
+  figure.append(button,caption,detail);return figure;
+ }));
+ renderDepthMaps(sample,currentFrame);
+ requestDraw();
+}
+function halfToFloat(bits){
+ const sign=(bits&0x8000)?-1:1,exponent=(bits>>>10)&31,mantissa=bits&1023;
+ if(exponent===0)return sign*mantissa*Math.pow(2,-24);
+ if(exponent===31)return mantissa?NaN:sign*Infinity;
+ return sign*(1+mantissa/1024)*Math.pow(2,exponent-15);
+}
+const halfToFloatTable=Float32Array.from({length:65536},(_,bits)=>halfToFloat(bits));
+function percentile(sorted,fraction){
+ if(!sorted.length)return null;
+ const position=(sorted.length-1)*fraction,lower=Math.floor(position),upper=Math.ceil(position);
+ return sorted[lower]+(sorted[upper]-sorted[lower])*(position-lower);
+}
+function positiveValues(values){return Array.from(values).filter(value=>Number.isFinite(value)&&value>0)}
+function positiveDepthRange(values){
+ const sorted=positiveValues(values).sort((a,b)=>a-b);
+ if(!sorted.length)return [0,1];
+ let low=percentile(sorted,.01),high=percentile(sorted,.99);
+ if(high<=low){const margin=Math.max(Math.abs(low)*.01,.001);low=Math.max(0,low-margin);high+=margin}
+ return [low,high];
+}
+function normalizeDepth(value,range,mode){
+ if(!Number.isFinite(value)||value<0)return null;
+ const low=range[0],high=range[1];
+ if(!(Number.isFinite(low)&&Number.isFinite(high))||high<=low)return .5;
+ const transform=mode==='log'?Math.log1p:value=>value;
+ return Math.max(0,Math.min(1,(transform(value)-transform(low))/(transform(high)-transform(low))));
+}
+function depthTickValues(range,mode){
+ const [low,high]=range;
+ return [low,mode==='log'?Math.expm1((Math.log1p(low)+Math.log1p(high))/2):(low+high)/2,high];
+}
+function decodeDepthMap(map){
+ return new Promise((resolve,reject)=>{
+  if(!map||map.encoding!=='float16-cm-rg8'){reject(Error('不支持的深度预览编码'));return}
+  const image=new Image();
+  image.onerror=()=>reject(Error('深度预览 PNG 无法加载'));
+  image.onload=()=>{try{
+   if(image.naturalWidth!==map.width||image.naturalHeight!==map.height)throw Error('深度预览 PNG 尺寸不匹配');
+   const surface=document.createElement('canvas');surface.width=map.width;surface.height=map.height;
+   const ctx=surface.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(image,0,0);
+   const rgba=ctx.getImageData(0,0,map.width,map.height).data,values=new Float32Array(map.width*map.height);
+   for(let i=0;i<values.length;i++)values[i]=halfToFloatTable[(rgba[i*4]<<8)|rgba[i*4+1]]*.01;
+   resolve({values,width:map.width,height:map.height});
+  }catch(error){reject(error)}};
+  image.src=map.png;
+ });
+}
+function getDepthFrame(sample,frameId){
+ const key=sample.id+':'+frameId;
+ if(depthCache.has(key)){const saved=depthCache.get(key);depthCache.delete(key);depthCache.set(key,saved);return saved}
+ const maps=sample.frames[String(frameId)].depth_maps;
+ const pending=Promise.all([decodeDepthMap(maps?.GT),decodeDepthMap(maps?.occ)]).then(([GT,occ])=>{
+  if(GT.width!==occ.width||GT.height!==occ.height)throw Error('GT 与 OCC 深度尺寸不一致');
+  const diff=new Float32Array(GT.values.length);
+  for(let i=0;i<diff.length;i++){const a=GT.values[i],b=occ.values[i];diff[i]=Number.isFinite(a)&&a>0&&Number.isFinite(b)&&b>0?Math.max(a-b,0):NaN}
+  const positiveDiff=positiveValues(diff).sort((a,b)=>a-b),diffHigh=positiveDiff.length?percentile(positiveDiff,.99):1;
+  return {GT:GT.values,occ:occ.values,diff,width:GT.width,height:GT.height,ranges:{GT:positiveDepthRange(GT.values),occ:positiveDepthRange(occ.values),shared:positiveDepthRange([...GT.values,...occ.values]),diff:[0,diffHigh]}};
+ });
+ depthCache.set(key,pending);if(depthCache.size>12)depthCache.delete(depthCache.keys().next().value);
+ pending.catch(()=>{if(depthCache.get(key)===pending)depthCache.delete(key)});
+ return pending;
+}
+function colorDepth(values,width,height,range,mode,allowZero){
+ const surface=document.createElement('canvas');surface.width=width;surface.height=height;
+ const ctx=surface.getContext('2d'),pixels=ctx.createImageData(width,height),colors=report.meta.turbo_rgb;
+ for(let i=0;i<values.length;i++){
+  const value=values[i],normalized=Number.isFinite(value)&&(allowZero?value>=0:value>0)?normalizeDepth(value,range,mode):null;
+  const color=normalized===null?[255,0,255]:colors[Math.round(normalized*255)];
+  pixels.data[i*4]=color[0];pixels.data[i*4+1]=color[1];pixels.data[i*4+2]=color[2];pixels.data[i*4+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);return surface.toDataURL('image/png');
+}
+async function renderDepthMaps(sample,frameId){
+ const epoch=++depthRenderEpoch,mode=$('depth-mode').value,scope=$('depth-scope').value;
+ $('depth-scope').disabled=mode==='fixed';
+ $('depth-status').textContent='正在解码当前抽查帧…';$('depth-status').dataset.state='loading';$('depth-status').dataset.renderEpoch=epoch;
+ for(const id of ['preview-gt-depth','preview-occ-depth','preview-depth-diff']){const image=$(id);image.removeAttribute('src');image.parentElement.disabled=true}
+ for(const id of ['gt-depth-scale-labels','occ-depth-scale-labels','diff-scale-labels'])$(id).replaceChildren();
+ try{
+  const depth=await getDepthFrame(sample,frameId);
+  if(epoch!==depthRenderEpoch||samples[selected]?.id!==sample.id||currentFrame!==frameId)return;
+  const ranges={GT:mode==='fixed'?sample.depth_range:scope==='shared'?depth.ranges.shared:depth.ranges.GT,occ:mode==='fixed'?sample.depth_range:scope==='shared'?depth.ranges.shared:depth.ranges.occ,diff:mode==='fixed'?sample.diff_range:depth.ranges.diff};
+  for(const [key,id,labelId,titleId,label] of [['GT','preview-gt-depth','gt-depth-scale-labels','gt-depth-scale-title','GT 深度'],['occ','preview-occ-depth','occ-depth-scale-labels','occ-depth-scale-title','OCC 深度'],['diff','preview-depth-diff','diff-scale-labels','diff-scale-title','GT − OCC 深度差']]){
+   const image=$(id);image.src=colorDepth(depth[key],depth.width,depth.height,ranges[key],mode,key==='diff');image.dataset.renderEpoch=epoch;image.dataset.sampleId=sample.id;image.dataset.frameId=frameId;image.dataset.range=JSON.stringify(ranges[key]);image.parentElement.disabled=false;
+   scaleLabels(labelId,ranges[key],mode);$(titleId).textContent=label+' · '+(mode==='log'?'Log':mode==='linear'?'线性归一化':'固定范围')+' · 米';
+  }
+  $('depth-status').dataset.state='ready';$('depth-status').textContent=mode==='fixed'?'固定米范围；原始统计不变':mode==='log'?'log1p(米) 后归一化；原始统计不变':'线性归一化；原始统计不变';
+  const rangeNote=mode==='fixed'?`深度固定 ${sample.depth_range[0]}–${sample.depth_range[1]} m，差值固定 ${sample.diff_range[0]}–${sample.diff_range[1]} m。`:scope==='shared'?'GT / OCC 共用当前帧正有限值 P1–P99，相同颜色可比较米数。':'GT / OCC 各用自己的 P1–P99，相同颜色不表示相同米数。';
+  $('image-note').textContent=rangeNote+(mode==='fixed'?'超出范围的值截到色标两端。':'色标截断 P1 以下与 P99 以上的值；差值范围为 0 至正差值 P99，无正差时使用 0–1 m。常量深度范围会小幅展开。')+' 紫红色表示无效深度。图中截断不改变上方的原始最值、分位数或数据；Log 仅改变显示。';
+ }catch(error){
+  if(epoch!==depthRenderEpoch)return;
+  $('depth-status').dataset.state='error';$('depth-status').textContent='深度预览无法显示：'+error.message;$('image-note').textContent='RGB 和原始统计仍可查看；深度调色失败不会改变数据。';console.error(error);
+ }
+}
+function openImage(src,title,trigger){lastModalTrigger=trigger;$('modal-image').src=src;$('modal-image').alt=title;$('modal-title').textContent=title+' · 嵌入预览，非原始分辨率';$('image-modal').hidden=false;$('modal-close').focus()}
+function closeImage(){$('image-modal').hidden=true;$('modal-image').removeAttribute('src');if(lastModalTrigger)lastModalTrigger.focus()}
+function cloudData(sample){
+ if(cloudCache.has(sample.id))return cloudCache.get(sample.id);
+ const points=[];for(const frame of frameIds(sample)){const cloud=sample.frames[String(frame)].cloud;for(let i=0;i<cloud.xyz.length;i+=3)points.push([cloud.xyz[i],cloud.xyz[i+1],cloud.xyz[i+2],cloud.rgb[i],cloud.rgb[i+1],cloud.rgb[i+2],frame])}
+ const low=[0,0,0],high=[0,0,0];
+ for(const p of [...points,...sample.cameras.map(c=>c.position)])for(let axis=0;axis<3;axis++){low[axis]=Math.min(low[axis],p[axis]);high[axis]=Math.max(high[axis],p[axis])}
+ const result={points,center:low.map((v,i)=>(v+high[i])/2),span:Math.max(10,...high.map((v,i)=>v-low[i]))};cloudCache.set(sample.id,result);
+ if(cloudCache.size>5)cloudCache.delete(cloudCache.keys().next().value);return result;
+}
+const add=(a,b)=>a.map((x,i)=>x+b[i]);const multiply=(a,n)=>a.map(x=>x*n);const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function requestDraw(){if(drawPending)return;drawPending=true;requestAnimationFrame(()=>{drawPending=false;draw()})}
+function draw(){
+ if(selected<0||!samples?.length)return;
+ const rect=canvas.getBoundingClientRect(),width=rect.width,height=rect.height;if(!width||!height)return;
+ const dpr=Math.min(window.devicePixelRatio||1,2);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);context.setTransform(dpr,0,0,dpr,0,0);context.fillStyle='#11232e';context.fillRect(0,0,width,height);
+ const sample=samples[selected],cloud=cloudData(sample),scale=Math.min(width,height)*.78/cloud.span*zoom,center=cloud.center;
+ const project=p=>{const x=p[0]-center[0],y=p[1]-center[1],z=p[2]-center[2],rx=Math.cos(yaw)*x-Math.sin(yaw)*y,ry=Math.sin(yaw)*x+Math.cos(yaw)*y;return [width/2+rx*scale,height/2-(Math.cos(pitch)*z-Math.sin(pitch)*ry)*scale,Math.sin(pitch)*z+Math.cos(pitch)*ry]};
+ function line(a,b,color,thickness=1){const p=project(a),q=project(b);context.strokeStyle=color;context.lineWidth=thickness;context.beginPath();context.moveTo(p[0],p[1]);context.lineTo(q[0],q[1]);context.stroke()}
+ const gridStep=Math.pow(10,Math.floor(Math.log10(cloud.span/6))),gridSize=gridStep*5;
+ for(let i=-5;i<=5;i++){line([i*gridStep,-gridSize,0],[i*gridStep,gridSize,0],'#263c49',1);line([-gridSize,i*gridStep,0],[gridSize,i*gridStep,0],'#263c49',1)}
+ const selectedPoints=$('show-points').checked?cloud.points.filter(p=>$('cloud-frames').value==='all'||p[6]===currentFrame):[];
+ const colorByFrame=$('cloud-color').value==='frame',frameColors={0:'#8bd3e6',12:'#efb366',24:'#c6a1ed'};
+ selectedPoints.map(p=>[project(p),p]).sort((a,b)=>a[0][2]-b[0][2]).forEach(([q,p])=>{if(q[0]<-2||q[0]>width+2||q[1]<-2||q[1]>height+2)return;context.fillStyle=colorByFrame?frameColors[p[6]]:`rgb(${p[3]},${p[4]},${p[5]})`;context.fillRect(q[0]-1.1,q[1]-1.1,2.2,2.2)});
+ hitCameras=[];
+ if($('show-cameras').checked){
+  const cameras=sample.cameras;
+  for(let i=1;i<cameras.length;i++)line(cameras[i-1].position,cameras[i].position,'#80bdff',1.8);
+  for(const camera of cameras){
+   const point=project(camera.position),isCurrent=camera.frame===currentFrame,hasPreview=Boolean(sample.frames[String(camera.frame)]);
+   context.fillStyle=isCurrent?'#ffd166':hasPreview?'#b3e9ff':'#7099bd';context.beginPath();context.arc(point[0],point[1],isCurrent?5.2:hasPreview?4:2.3,0,Math.PI*2);context.fill();
+   if(hasPreview){context.fillStyle=isCurrent?'#ffe6ac':'#c7eafa';context.font='12px system-ui';context.fillText(String(camera.frame),point[0]+7,point[1]-6)}
+   hitCameras.push({x:point[0],y:point[1],frame:camera.frame,hasPreview});
+   if(isCurrent){
+    const distance=Math.max(1,cloud.span*.07),forward=camera.forward,up=camera.up,right=cross(forward,up),end=add(camera.position,multiply(forward,distance));
+    line(camera.position,end,'#f58c83',2.5);
+    const k=sample.intrinsics,halfWidth=distance*k.width/(2*k.fx),halfHeight=distance*k.height/(2*k.fy);
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>add(add(end,multiply(right,x*halfWidth)),multiply(up,y*halfHeight)));
+    corners.forEach((corner,i)=>{line(camera.position,corner,'#dfb965',1);line(corner,corners[(i+1)%4],'#dfb965',1)});
+   }
+  }
+ }
+ const axisLength=Math.max(2,cloud.span*.065),origin=project([0,0,0]);
+ context.font='12px system-ui';for(const [name,vector,color] of [['X',[axisLength,0,0],'#ef8a8a'],['Y',[0,axisLength,0],'#8bd1ab'],['Z',[0,0,axisLength],'#85b8ff']]){line([0,0,0],vector,color,2);const p=project(vector);context.fillStyle=color;context.fillText(name+' '+format(axisLength,1)+' m',p[0]+4,p[1]-4)}
+ context.fillStyle='#fff';context.beginPath();context.arc(origin[0],origin[1],3,0,Math.PI*2);context.fill();context.fillText('目标原点',origin[0]+7,origin[1]+17);
+ const frameCount=new Set(selectedPoints.map(p=>p[6])).size;
+ $('cloud-status').textContent=`GT 点云 ${format(selectedPoints.length,0)} 点 / ${frameCount} 个抽查帧 · 相机 ${$('show-cameras').checked?sample.cameras.length:0} / 25`;
+ canvas.dataset.visibleFrames=[...new Set(selectedPoints.map(p=>p[6]))].sort((a,b)=>a-b).join(',');canvas.dataset.currentFrame=currentFrame;canvas.dataset.cameraCount=$('show-cameras').checked?sample.cameras.length:0;
+}
+function cameraAt(event){const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;return hitCameras.map(c=>({...c,distance:Math.hypot(c.x-x,c.y-y)})).filter(c=>c.distance<10).sort((a,b)=>a.distance-b.distance)[0]}
+canvas.addEventListener('pointerdown',event=>{drag={x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,moved:false};canvas.setPointerCapture(event.pointerId)});
+canvas.addEventListener('pointermove',event=>{
+ if(!drag){const camera=cameraAt(event);canvas.style.cursor=camera?.hasPreview?'pointer':'grab';canvas.title=camera?(camera.hasPreview?'点击查看第 '+camera.frame+' 帧抽查':'第 '+camera.frame+' 帧：该相机帧未嵌入图像'):'拖动旋转，滚轮缩放';return}
+ const dx=event.clientX-drag.x,dy=event.clientY-drag.y;drag.moved=drag.moved||Math.hypot(event.clientX-drag.startX,event.clientY-drag.startY)>4;
+ if(drag.moved){yaw+=dx*.008;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+dy*.008));requestDraw()}drag.x=event.clientX;drag.y=event.clientY;
+});
+canvas.addEventListener('pointerup',event=>{if(drag&&!drag.moved){const camera=cameraAt(event);if(camera?.hasPreview)setFrame(camera.frame);else if(camera)$('cloud-status').textContent='第 '+camera.frame+' 帧相机位姿已保留；该相机帧未嵌入图像。'}drag=null});
+canvas.addEventListener('pointercancel',()=>{drag=null});
+canvas.addEventListener('wheel',event=>{event.preventDefault();zoom=Math.max(.25,Math.min(12,zoom*Math.exp(-event.deltaY*.001)));requestDraw()},{passive:false});
+function setView(nextYaw,nextPitch){yaw=nextYaw;pitch=nextPitch;zoom=1;requestDraw()}
+$('view-oblique').onclick=()=>setView(.65,.8);$('view-top').onclick=()=>setView(0,Math.PI/2);$('view-side').onclick=()=>setView(0,0);
+for(const id of ['cloud-frames','cloud-color','show-points','show-cameras'])$(id).onchange=requestDraw;
+for(const id of ['depth-mode','depth-scope'])$(id).onchange=()=>{if(selected>=0)renderDepthMaps(samples[selected],currentFrame)};
+$('previous').onclick=()=>choose(filtered[(filtered.indexOf(selected)-1+filtered.length)%filtered.length],true);
+$('next').onclick=()=>choose(filtered[(filtered.indexOf(selected)+1)%filtered.length],true);
+$('filter-split').onchange=refreshFilters;$('filter-map').onchange=refreshFilters;$('filter-trajectory').onchange=refreshFilters;
+$('modal-close').onclick=closeImage;$('image-modal').onclick=event=>{if(event.target===$('image-modal'))closeImage()};
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('image-modal').hidden)closeImage();if(event.key==='Tab'&&!$('image-modal').hidden){event.preventDefault();$('modal-close').focus()}});
+window.addEventListener('resize',requestDraw);
+try{
+ report=JSON.parse($('data').textContent);samples=report.samples;
+ if(!Array.isArray(samples)||!samples.length)throw Error('没有可浏览的样本');
+ if(!Array.isArray(report.meta.turbo_rgb)||report.meta.turbo_rgb.length!==256||report.meta.turbo_rgb.some(rgb=>!Array.isArray(rgb)||rgb.length!==3))throw Error('报告缺少 Turbo 256 色板');
+ $('depth-mode').value=report.meta.default_depth_mode||'log';
+ $('depth-scope').value=report.meta.default_depth_scope||'shared';
+ selected=Math.max(0,samples.findIndex(s=>s.id===report.meta.featured_sample_id));
+ currentFrame=samples[selected].frames['0']?0:frameIds(samples[selected])[0];
+ options($('filter-split'),[['all','train + test'],['train','train'],['test','test']],'all');
+ options($('filter-trajectory'),[['all','全部轨迹'],...Object.entries(names).map(([key,label])=>[key,label+' · '+key])],'all');
+ renderSummary();refreshFilters();
+}catch(error){$('fatal-error').hidden=false;$('fatal-error').textContent='报告数据无法读取：'+error.message;$('overall-status').textContent='报告加载失败';$('overall-status').classList.add('bad');console.error(error)}
+</script>
+</body></html>

@@ -114,6 +114,21 @@ center_idx = camera["center_idx"]
 
 新 JSON 已经是 OpenCV 相机轴，方法端无需再次翻转 Y/Z；平移已经是米，原始厘米深度转换为米后再与位姿使用同一尺度。转换为 LFNR H5 时，位姿与深度再共同应用既定归一化尺度。Declutter-NeRF 使用统一适配器完成后续射线坐标转换。
 
+## 当前数据集可视化审查
+
+`scripts/forest_dataset/build_dataset_review.py` 读取已完成的快速完整性检查和深度抽样记录，生成可直接离线打开的 `review/index.html`：
+
+```bash
+python3 -B scripts/forest_dataset/build_dataset_review.py \
+  --audit-dir /mnt/cpfs_b5/perception_data/sjy/forest_runtime/PCGBiomeForestPoplar/Saved/Validation/quick_20261024_182140
+```
+
+页面同时展示全量文件张数、相机 JSON/FBX 数量，以及按场景和轨迹选择的样本。每条样本保留全部 25 个相机位姿；图像、深度和 GT 点云仅展示快速检查选取的第 0、12、24 帧。三维坐标以目标为原点、单位为米，点云使用相机 Z 深度反投影。RGB 与深度均为内嵌预览，原文件路径可在页面查看和复制。
+
+深度图默认使用对数归一化，GT/OCC 各按当前预览的 P1–P99 范围显示细节，此时相同颜色不表示相同深度。需要按颜色比较绝对深度时，可切换为共用范围；也可选择线性归一化或固定米制范围。色标始终显示对应的米数，统计值来自原始深度；归一化、对数映射和百分位截断只用于显示，不修改 EXR、相机或点云。
+
+生成器只读取这些样本，不修改正式数据，不重新执行全量图像或几何审计。下面的几何校验报告保留其原始抽样时间和范围，不能用旧报告代替当前数据集的完整性检查。
+
 ## 实际几何校验
 
 `scripts/forest_dataset/validate_geometry.py` 在已有的审计目录中读取 `reproduce/selection.json` 和 `reproduce/cameras.json`，校验实际 RGB/EXR 与相机几何，并生成离线 `index.html`、`evidence/metrics.json`、输入 SHA-256 和特征对应点。完整 CPU 依赖见根目录 `requirements-dev.txt`。
